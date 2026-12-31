@@ -3,9 +3,9 @@
     x, y, z, rotation, layer and text are written to the output
 """
 
+import csv
 import sys
 import os.path
-from math import atan2, pi
 import ezdxf
 
 def print_text(e, fo):
@@ -15,7 +15,9 @@ def print_text(e, fo):
         :param fo: output file to write to
     """
     pos = e.dxf.insert
-    print(f'{pos[0]:.3f};{pos[1]:.3f};{pos[2]:.3f};{e.dxf.rotation:.4f};{e.dxf.layer};{e.dxf.text}', file=fo)
+    csv.writer(fo, delimiter=';', lineterminator='\n').writerow(
+        [f'{pos[0]:.3f}', f'{pos[1]:.3f}', f'{pos[2]:.3f}',
+         f'{e.dxf.rotation:.4f}', e.dxf.layer, e.dxf.text])
 
 def print_mtext(e, fo):
     """ print data of an MTEXT entity, multiline texts are separated by '|'
@@ -25,7 +27,9 @@ def print_mtext(e, fo):
     """
     pos = e.dxf.insert
     rot = e.get_rotation()
-    print(f'{pos[0]:.3f};{pos[1]:.3f};{pos[2]:.3f};{rot:.4f};{e.dxf.layer};{"|".join(e.plain_text(split=True))}', file=fo)
+    csv.writer(fo, delimiter=';', lineterminator='\n').writerow(
+        [f'{pos[0]:.3f}', f'{pos[1]:.3f}', f'{pos[2]:.3f}',
+         f'{rot:.4f}', e.dxf.layer, "|".join(e.plain_text(split=True))])
 
 if len(sys.argv) < 2:
     print(f'Usage: {sys.argv[0]} input_dxf [output_csv]')
@@ -42,7 +46,7 @@ except IOError:
     print(f'DXF input failed {fin}')
     sys.exit(1)
 try:
-    fo = open(fout, 'w', encoding=sys.getdefaultencoding())
+    fo = open(fout, 'w', encoding=sys.getdefaultencoding(), newline='')
 except:
     print(f'File creation failed {fout}')
     sys.exit(2)
