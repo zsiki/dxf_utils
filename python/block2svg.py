@@ -194,7 +194,7 @@ class Block2():
                     pp = points[0]
                     first = ((pp[0] - x0) * self.xscale, (pp[1] - y0) * self.yscale)
                     p.M(*first)
-                    act = first
+                    last = first
                     bulge = pp[4]
                     for pp in points[1:]:
                         act = ((pp[0] - x0) * self.xscale, (pp[1] - y0) * self.yscale)
@@ -208,11 +208,9 @@ class Block2():
                         last = act
                 if entity.closed:
                     if abs(bulge) > 0.1:
-                        _, _, r, _, _ = self.bulge_arc(last, act, bulge)
+                        _, _, r, _, _ = self.bulge_arc(last, first, bulge)
                         sweep_flag = 0 if bulge > 0 else 1
-                        p.A(r, r, 0, 0, sweep_flag, *act)
-                        #else:
-                            #p.L(*first)
+                        p.A(r, r, 0, 0, sweep_flag, *first)
                     p.Z()
                 d.append(p)
                 #p = []
